@@ -58,7 +58,7 @@
 <script>
 (function () {
   var f = document.querySelector('form.follow'); if (!f) return;
-  function ask(e) { var i = f.querySelector('input'); if (!i) return; if (e) e.preventDefault(); i.focus(); }
+  function ask(e) { var i = f.querySelector('input'); if (!i) return; if (e) e.preventDefault(); window.scrollTo(0, document.documentElement.scrollHeight); i.focus({ preventScroll: true }); }
   document.querySelectorAll('a[href="#follow"]').forEach(function (a) { a.addEventListener('click', ask); });
   if (location.hash === '#follow') ask();
   f.addEventListener('submit', function (e) {
