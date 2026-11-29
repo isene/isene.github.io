@@ -185,6 +185,14 @@ h2:hover .anchor, h3:hover .anchor, .anchor:focus { opacity: 1; text-decoration:
 .site-footer a { color: var(--muted); }
 .site-footer a:hover { color: var(--accent); }
 .site-footer p { margin: 0.4em 0; }
+.follow { margin: 0 0 1.2em; }
+.follow input {
+  font: inherit; color: var(--fg); background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px;
+  padding: 0.35em 0.7em; width: 16rem; max-width: 60%;
+}
+.follow input:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+.follow button { font: inherit; color: var(--bg); background: var(--accent); border: 0; border-radius: 4px; padding: 0.4em 0.9em; cursor: pointer; }
+.follow output { color: var(--accent); }
 
 /* Embeds and old helpers still used by pages */
 iframe.galaxy { width: 100%; height: min(75vh, 34rem); border: 0; border-radius: var(--hero-radius); background: #0a0910; }

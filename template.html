@@ -10,7 +10,7 @@
 {{head}}
 <link href="https://isene.org/feed.xml" type="application/atom+xml" rel="alternate" title="Geir's Everything Feed">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="/assets/css/main.css?v=3">
+<link rel="stylesheet" href="/assets/css/main.css?v=4">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
 </head>
 <body>
@@ -48,12 +48,26 @@
 </main>
 <footer class="site-footer">
 <div class="wrap">
+  <form class="follow" action="https://isene.com/cgi-bin/follow.rb" method="post"><input type="email" name="email" required placeholder="your@mail.address" aria-label="Your mail address"> <button>Mail me new posts</button><output></output></form>
   <p><a href="/archives/">Archive</a> &nbsp;·&nbsp; <a href="/tags/">Tags</a> &nbsp;·&nbsp; <a href="/feed.xml">RSS</a> &nbsp;·&nbsp; <a href="mailto:g@isene.com">Mail</a></p>
   <p>Geir Isene &nbsp;·&nbsp; No rights reserved</p>
 </div>
 <script>if(navigator.doNotTrack!=="1")new Image().src="https://isene.com/cgi-bin/px.rb?p="+encodeURIComponent(location.pathname)+"&r="+encodeURIComponent(document.referrer);</script>
 </footer>
 <script>
+(function () {
+  var f = document.querySelector('form.follow'); if (!f) return;
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    fetch(f.action, { method: 'POST', body: new URLSearchParams(new FormData(f)) }).then(function (r) {
+      return r.text().then(function (t) {
+        var p = new DOMParser().parseFromString(t, 'text/html').querySelector('p');
+        if (r.ok) f.querySelectorAll('input, button').forEach(function (x) { x.remove(); });
+        f.querySelector('output').textContent = p ? p.textContent : 'Try again later.';
+      });
+    }).catch(function () { f.submit(); });
+  });
+})();
 (function () {
   var b = document.getElementById('theme-toggle'); if (!b) return;
   var root = document.documentElement;
