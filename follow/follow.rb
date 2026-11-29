@@ -33,8 +33,13 @@
 require "cgi"
 require "digest"
 require "json"
+# Ruby 2.7 on the server loads two copies of net/protocol: its own for
+# net/http and the gem's for the newer net-smtp. They agree, so the
+# warnings about it are hidden; they would fill the web server's log.
+verbose, $VERBOSE = $VERBOSE, nil
 require "net/http"
 require "net/smtp"
+$VERBOSE = verbose
 require "openssl"
 require "resolv"
 require "rexml/document"
