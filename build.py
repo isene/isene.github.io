@@ -50,7 +50,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 OUT = ROOT / "_site"
 TEMPLATE = (ROOT / "template.html").read_text()
 # Not copied to the site: sources, tooling, and old files nothing links to.
-SKIP = {"build.py", "template.html", "README.md", "LICENSE", "lib", "stats"}
+SKIP = {"build.py", "template.html", "README.md", "LICENSE", "lib", "stats", "follow"}
 
 YOUTUBE = ('<div class="youtube-wrapper">\n  <iframe src="https://www.youtube.com/embed/{}" '
            'allowfullscreen></iframe>\n</div>')
