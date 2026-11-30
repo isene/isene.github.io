@@ -339,7 +339,7 @@ def post_mail(to, tok, item)
   para = para[0, 600].sub(/\s+\S*\z/, "") + " …" if para.length > 600
   unsub = "#{SELF}?u=#{tok}"
   link = item[:link]
-  text = "#{item[:title]}\n\n#{para}\n\nRead it: #{link}\n\n-- \nYou get this because you asked for new posts from isene.org.\nStop them: #{unsub}\n"
+  text = "#{item[:title]}\n\n#{para}\n\nRead it: #{link}\n\n-- \nYou get this mail when isene.org has a new post.\nStop them: #{unsub}\n"
   h = ->(s) { CGI.escapeHTML(s) }
   picture = pic ? %(<a href="#{h.call(link)}"><img src="#{h.call(pic)}" alt="" width="600" style="width:100%;height:auto;border-radius:6px"></a>) : ""
   html = <<~HTML
@@ -350,7 +350,7 @@ def post_mail(to, tok, item)
     <h1 style="font-size:26px;margin:20px 0 10px"><a href="#{h.call(link)}" style="color:#a3640c;text-decoration:none">#{h.call(item[:title])}</a></h1>
     <p>#{h.call(para)}</p>
     <p><a href="#{h.call(link)}" style="color:#a3640c">Read the post</a></p>
-    <p style="margin-top:32px;font-size:13px;color:#6b675f">You get this because you asked for new posts from isene.org.
+    <p style="margin-top:32px;font-size:13px;color:#6b675f">You get this mail when isene.org has a new post.
     <a href="#{h.call(unsub)}" style="color:#6b675f">Stop them</a>.</p>
     </div></body></html>
   HTML
