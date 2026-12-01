@@ -1,7 +1,7 @@
 // A Fe₂O₃ terminal app inside a blog post. In the post:
 //
 //   <div class="fe-app" data-app="moon" data-wasm="/fe2o3/try/apps/moon.wasm?v=0.1.12"
-//        data-keys="← → step a day">
+//        data-keys="← → step a day" data-pinch="- +" data-tap="/">
 //     <img src="/assets/posts/try-moon.png" alt="The Moon tonight">
 //   </div>
 //   <script src="/assets/play/app.js?v=1"></script>
@@ -9,12 +9,15 @@
 // The picture shows until the reader clicks it. Only then do the terminal
 // (xterm.js) and the app load, from the try page at /fe2o3/try/, and the
 // app starts where the picture was. A reader who only reads loads nothing.
+// On a phone a swipe sends the arrows; data-pinch names the keys that
+// spreading and closing two fingers send (+ and - by default), and
+// data-tap the key a tap sends.
 (function () {
   "use strict";
   if (window.__feApps) return;
   window.__feApps = true;
   const TERM = "/fe2o3/try/term/";
-  const SCRIPTS = ["xterm.js?v=6.0.0", "addon-fit.js?v=0.11.0", "addon-webgl.js?v=0.19.0", "addon-image.js?v=0.9.0", "term.js?v=4"];
+  const SCRIPTS = ["xterm.js?v=6.0.0", "addon-fit.js?v=0.11.0", "addon-webgl.js?v=0.19.0", "addon-image.js?v=0.9.0", "term.js?v=8"];
 
   const style = document.createElement("style");
   style.textContent = `
@@ -85,7 +88,8 @@
         bar.append(keys);
       }
       box.replaceChildren(screen, bar);
-      crustterm.run(screen, box.dataset.wasm, { name });
+      crustterm.run(screen, box.dataset.wasm,
+        { name, touch: { pinch: box.dataset.pinch && box.dataset.pinch.split(" "), tap: box.dataset.tap } });
     };
     start.addEventListener("click", run);
     if (img) img.addEventListener("click", run);
