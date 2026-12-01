@@ -364,6 +364,17 @@
   "try": null
  },
  {
+  "name": "earth",
+  "description": "The Earth through 4.5 billion years: drifting continents, impacts, extinctions, people, empires and this week's earthquakes, in the terminal",
+  "url": "https://github.com/isene/earth",
+  "topics": [
+   "fe2o3",
+   "science"
+  ],
+  "download": "https://github.com/isene/earth/releases/latest",
+  "packages": []
+ },
+ {
   "name": "elements",
   "description": "Periodic table explorer with full Wikipedia article for every element - part of the Fe2O3 terminal suite",
   "url": "https://github.com/isene/elements",
