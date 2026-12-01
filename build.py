@@ -50,26 +50,19 @@ ROOT = pathlib.Path(__file__).resolve().parent
 OUT = ROOT / "_site"
 TEMPLATE = (ROOT / "template.html").read_text()
 # Not copied to the site: sources, tooling, and old files nothing links to.
-SKIP = {"build.py", "template.html", "README.md", "LICENSE", "lib", "stats", "follow"}
+SKIP = {"build.py", "template.html", "README.md", "LICENSE", "lib", "stats", "follow", "comments"}
 
 YOUTUBE = ('<div class="youtube-wrapper">\n  <iframe src="https://www.youtube.com/embed/{}" '
            'allowfullscreen></iframe>\n</div>')
-GISCUS = """<a id="comments"></a>
-<script src="https://giscus.app/client.js"
-        data-repo="isene/isene.github.io"
-        data-repo-id="MDEwOlJlcG9zaXRvcnkxNDM2NjUwNjU="
-        data-category="General"
-        data-category-id="DIC_kwDOCJAnqc4C5Y-d"
-        data-mapping="pathname"
-        data-strict="0"
-        data-reactions-enabled="1"
-        data-emit-metadata="0"
-        data-input-position="top"
-        data-theme="preferred_color_scheme"
-        data-lang="en"
-        crossorigin="anonymous"
-        async>
-</script>"""
+# Comments: anyone may write one. comments/comments.rb on isene.com keeps
+# them; the script in template.html fetches them when the box comes near.
+COMMENTS = """<section class="comments" id="comments" data-post="{}">
+  <h2>Comments</h2>
+  <ol></ol>
+  <form><input name="name" maxlength="40" placeholder="Your name" aria-label="Your name">
+  <textarea name="text" rows="4" maxlength="6000" required placeholder="Your comment" aria-label="Your comment"></textarea>
+  <button>Send</button> <output></output></form>
+</section>"""
 
 
 def code_block(code, lang, attrs):
@@ -284,7 +277,7 @@ def post_page(p, older, newer, by_tag, by_thread):
       {nav}
     </nav>{related}
     <div class="post-footer">
-      {GISCUS}
+      {COMMENTS.format(p.url[1:-5])}
     </div>
   </article>"""
     page(p.url, main, p.title, tags=p.tags, image=p.image)
