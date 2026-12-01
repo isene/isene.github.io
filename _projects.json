@@ -1396,7 +1396,7 @@
  },
  {
   "name": "indi",
-  "description": "Telescope gear through an INDI server, in the terminal: focuser, mount, go-to by name, every driver property",
+  "description": "Telescope gear through an INDI server, in the terminal: focuser, mount, go-to by name, live stacking, a night plan from Claude, every driver property",
   "url": "https://github.com/isene/indi",
   "topics": [
    "fe2o3",
