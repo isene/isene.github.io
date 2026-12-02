@@ -6,8 +6,8 @@ No third parties, no cookies, no stored IP addresses.
   image, and it writes one line per view to `~/blogstats/hits.tsv`.
 - The visitor column is a hash of IP address and browser, with a secret
   salt and the date. It counts people per day and changes every day.
-- `report.rb [days]` prints views per day, top pages and where visitors
-  came from.
+- `report.rb [days]` prints views per day, top pages, where visitors
+  came from, and how many follow the blog by mail.
 
 Server setup: the repo is cloned to `~/isene.github.io` with only this
 folder checked out, and `cgi-bin/px.rb` on isene.com links here.

@@ -44,3 +44,8 @@ hosts = rows.map do |r|
   host.empty? ? "(direct)" : host
 end.reject { |h| h == "isene.org" }
 top(hosts, 10).each { |h, c| printf "%6d  %s\n", c, h }
+
+readers = File.join(ENV["BLOGMAIL_DIR"] || "/home/geir/blogmail", "readers.txt")
+followers = File.exist?(readers) ? File.foreach(readers).count { |l| l.chomp.split("\t").size == 3 } : 0
+puts
+puts "Followers by mail: #{followers}"
