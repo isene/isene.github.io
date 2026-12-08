@@ -452,6 +452,19 @@
   "try": null
  },
  {
+  "name": "findings",
+  "description": "Look for what nobody reported in public raw data (Fe2O3 suite)",
+  "url": "https://github.com/isene/findings",
+  "topics": [
+   "astronomy",
+   "data",
+   "fe2o3",
+   "science"
+  ],
+  "download": "https://github.com/isene/findings/releases/latest",
+  "packages": []
+ },
+ {
   "name": "fleet",
   "description": "Claude Code mission control: one screen for every session on the machine.",
   "url": "https://github.com/isene/fleet",
