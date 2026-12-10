@@ -26,6 +26,11 @@
 #   dkim.key      the private key, mode 640
 #   log.txt       what was sent, and what failed
 #
+# Another blog uses it with its own folder and feed, and these, all from
+# the web server (fastcgi_param) and the cron line: BLOGMAIL_SELF (this
+# script's URL), BLOGMAIL_SITE, BLOGMAIL_SENDER (the name the mails come
+# from) and BLOGMAIL_COLOURS (page, text and links, light then dark).
+#
 # Safety: one confirm mail per address a day, one sign-up per visitor
 # every 30 seconds, 30 confirm mails an hour in all. Addresses stay in
 # DIR. The mails have no tracking pixel and no rewritten links.
@@ -49,8 +54,11 @@ require "time"
 DIR = ENV["BLOGMAIL_DIR"] || "/home/geir/blogmail"
 FEED = ENV["BLOGMAIL_FEED"] || "https://isene.org/feed.xml"
 OUTBOX = ENV["BLOGMAIL_OUTBOX"] # tests: mails go to this folder, not out
-SELF = "https://isene.com/cgi-bin/follow.rb"
-SITE = "https://isene.org"
+SELF = ENV["BLOGMAIL_SELF"] || "https://isene.com/cgi-bin/follow.rb"
+SITE = ENV["BLOGMAIL_SITE"] || "https://isene.org"
+NAME = SITE.sub(%r{\Ahttps?://}, "")
+SENDER = ENV["BLOGMAIL_SENDER"] || "Geir Isene"
+BG, FG, ACCENT, DARK_BG, DARK_FG, DARK_ACCENT = (ENV["BLOGMAIL_COLOURS"] || "#f1ebdf #1c1c1a #a3640c #0e0e0e #d8d4cc #d9a441").split
 FROM = "g@isene.com"
 DOMAIN = "isene.com"
 SELECTOR = "blog"
@@ -126,7 +134,8 @@ end
 
 # The whole mail, DKIM-signed (rsa-sha256, relaxed/relaxed, RFC 6376).
 def message(to, subject, text, html = nil, unsub = nil)
-  head = [["From", "Geir Isene <#{FROM}>"], ["To", to], ["Subject", encode(subject)],
+  # A title in one line, so it cannot add a header to the mail.
+  head = [["From", "#{SENDER} <#{FROM}>"], ["To", to], ["Subject", encode(subject.gsub(/\s+/, " ").strip)],
           ["Date", Time.now.rfc2822], ["Message-ID", "<#{SecureRandom.hex(12)}@#{DOMAIN}>"], ["MIME-Version", "1.0"]]
   head += [["List-Unsubscribe", "<#{unsub}>"], ["List-Unsubscribe-Post", "List-Unsubscribe=One-Click"]] if unsub
   if html
@@ -206,17 +215,17 @@ def page(status, text, button = nil)
   reply(status, <<~HTML, "text/html")
     <!doctype html>
     <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>isene.org by mail</title>
+    <title>#{NAME} by mail</title>
     <style>
-    :root { --bg: #f1ebdf; --fg: #1c1c1a; --accent: #a3640c; color-scheme: light dark; }
-    @media (prefers-color-scheme: dark) { :root { --bg: #0e0e0e; --fg: #d8d4cc; --accent: #d9a441; } }
+    :root { --bg: #{BG}; --fg: #{FG}; --accent: #{ACCENT}; color-scheme: light dark; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #{DARK_BG}; --fg: #{DARK_FG}; --accent: #{DARK_ACCENT}; } }
     body { background: var(--bg); color: var(--fg); font: 1.15rem/1.5 Charter, "Bitstream Charter", Georgia, serif;
            max-width: 34rem; margin: 4rem auto; padding: 0 1rem; }
     a { color: var(--accent); }
     button { font: inherit; color: var(--bg); background: var(--accent); border: 0; border-radius: 4px; padding: 0.4em 1em; cursor: pointer; }
     </style></head><body>
     <p>#{CGI.escapeHTML(text)}</p>
-    #{form}<p><a href="#{SITE}/">isene.org</a></p>
+    #{form}<p><a href="#{SITE}/">#{NAME}</a></p>
     </body></html>
   HTML
 end
@@ -265,9 +274,9 @@ def signup
         end
   page("503 Service Unavailable", "Many sign-ups just now. Try again in an hour.") if got == :busy
   if got
-    text = "Someone, maybe you, asked for a mail when a new post is up on isene.org.\n\n" \
+    text = "Someone, maybe you, asked for a mail when a new post is up on #{NAME}.\n\n" \
            "To say yes, open this link:\n#{SELF}?c=#{got}\n\nIf it was not you, do nothing. No more mail comes.\n"
-    msg = message(to, "Confirm: new posts from isene.org by mail", text)
+    msg = message(to, "Confirm: new posts from #{NAME} by mail", text)
     case deliver(to, msg)
     when :later then queue(to, msg)
     when :never
@@ -296,11 +305,11 @@ def serve
   q = CGI.parse(ENV["QUERY_STRING"].to_s)
   post = ENV["REQUEST_METHOD"] == "POST"
   if (t = token(q["c"].first))
-    page("200 OK", "Get a short mail when a new post is up on isene.org?", "Yes, mail me") unless post
+    page("200 OK", "Get a short mail when a new post is up on #{NAME}?", "Yes, mail me") unless post
     page("200 OK", "Done. You get a mail when a new post is up.") if confirm(t)
-    page("200 OK", "This link is old or used. Sign up again at the bottom of any page on isene.org.")
+    page("200 OK", "This link is old or used. Sign up again at the bottom of any page on #{NAME}.")
   elsif (t = token(q["u"].first))
-    page("200 OK", "Stop the mails about new posts on isene.org?", "Stop the mails") unless post
+    page("200 OK", "Stop the mails about new posts on #{NAME}?", "Stop the mails") unless post
     stop(t)
     page("200 OK", "Done. No more mails come.")
   elsif post
@@ -339,18 +348,18 @@ def post_mail(to, tok, item)
   para = para[0, 600].sub(/\s+\S*\z/, "") + " …" if para.length > 600
   unsub = "#{SELF}?u=#{tok}"
   link = item[:link]
-  text = "#{item[:title]}\n\n#{para}\n\nRead it: #{link}\n\n-- \nYou get this mail when isene.org has a new post.\nStop them: #{unsub}\n"
+  text = "#{item[:title]}\n\n#{para}\n\nRead it: #{link}\n\n-- \nYou get this mail when #{NAME} has a new post.\nStop them: #{unsub}\n"
   h = ->(s) { CGI.escapeHTML(s) }
   picture = pic ? %(<a href="#{h.call(link)}"><img src="#{h.call(pic)}" alt="" width="600" style="width:100%;height:auto;border-radius:6px"></a>) : ""
   html = <<~HTML
     <!doctype html><html><head><meta charset="utf-8"><meta name="color-scheme" content="light dark">
-    <style>@media (prefers-color-scheme: dark) { body, .b { background: #0e0e0e !important; color: #d8d4cc !important; } a { color: #d9a441 !important; } }</style>
-    </head><body class="b" style="margin:0;padding:24px;background:#f1ebdf;color:#1c1c1a;font:17px/1.5 Charter,Georgia,serif">
+    <style>@media (prefers-color-scheme: dark) { body, .b { background: #{DARK_BG} !important; color: #{DARK_FG} !important; } a { color: #{DARK_ACCENT} !important; } }</style>
+    </head><body class="b" style="margin:0;padding:24px;background:#{BG};color:#{FG};font:17px/1.5 Charter,Georgia,serif">
     <div style="max-width:600px;margin:0 auto">#{picture}
-    <h1 style="font-size:26px;margin:20px 0 10px"><a href="#{h.call(link)}" style="color:#a3640c;text-decoration:none">#{h.call(item[:title])}</a></h1>
+    <h1 style="font-size:26px;margin:20px 0 10px"><a href="#{h.call(link)}" style="color:#{ACCENT};text-decoration:none">#{h.call(item[:title])}</a></h1>
     <p>#{h.call(para)}</p>
-    <p><a href="#{h.call(link)}" style="color:#a3640c">Read the post</a></p>
-    <p style="margin-top:32px;font-size:13px;color:#6b675f">You get this mail when isene.org has a new post.
+    <p><a href="#{h.call(link)}" style="color:#{ACCENT}">Read the post</a></p>
+    <p style="margin-top:32px;font-size:13px;color:#6b675f">You get this mail when #{NAME} has a new post.
     <a href="#{h.call(unsub)}" style="color:#6b675f">Stop them</a>.</p>
     </div></body></html>
   HTML

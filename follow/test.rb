@@ -119,6 +119,17 @@ write_feed.call([item("Stale", "/2025/01/stale.html", Time.now - 10 * 86_400, fi
 send.call
 check("an old post new to the feed is noted, not mailed", mails.call.size == 2 && File.read(File.join(dir, "sent.txt")).include?("stale.html"))
 
+# Another blog: its own name, sender and colours
+other = env.merge("BLOGMAIL_SITE" => "https://claudia.example.org", "BLOGMAIL_SELF" => "https://claudia.example.org/follow.rb",
+                  "BLOGMAIL_SENDER" => "Claudia", "BLOGMAIL_COLOURS" => "#fff #000 #b0306a #111 #eee #f27aa9")
+write_feed.call([item("Two\nBcc: x@example.com", "/2026/11/two.html", Time.now, first), old])
+system(other, "ruby", SCRIPT, "send")
+post = mails.call.last.to_s
+check("another blog's sender", post.include?("From: Claudia <g@isene.com>\r\n"))
+check("another blog's name and link", part(post, "text/plain").include?("when claudia.example.org has a new post.\nStop them: https://claudia.example.org/follow.rb?u="))
+check("another blog's colours", part(post, "text/html").include?("color:#b0306a"))
+check("a title cannot add a header", post.include?("Subject: Two Bcc: x@example.com\r\n") && !post.include?("\r\nBcc:"))
+
 # Unsubscribe
 s, _, o = cgi.call("GET", "u=#{tok}")
 check("stop link shows a button", s == 200 && o.include?("<button>Stop the mails</button>") && File.read(readers).include?("alice"))
