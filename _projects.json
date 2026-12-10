@@ -2359,6 +2359,16 @@
   "try": null
  },
  {
+  "name": "sudoku",
+  "description": "Sudoku in nine colours, with a teacher beside you. Every puzzle made fresh, from easy to fiendish.",
+  "url": "https://github.com/isene/funkey/blob/master/examples/sudoku.rs",
+  "topics": [
+   "games"
+  ],
+  "download": "https://github.com/isene/funkey/releases/tag/sudoku-v1.0",
+  "packages": []
+ },
+ {
   "name": "squad",
   "description": "A solo squad game in the spirit of the 1980s board games. Eight men, three missions of 1944, and Germans in new places every time.",
   "url": "https://github.com/isene/funkey/tree/master/examples/squad",
