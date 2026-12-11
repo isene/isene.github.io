@@ -42,7 +42,7 @@ puts "Came from"
 hosts = rows.map do |r|
   host = (URI.parse(r[2]).host rescue nil).to_s.sub(/\Awww\./, "")
   host.empty? ? "(direct)" : host
-end.reject { |h| h == "isene.org" }
+end.reject { |h| h == (ENV["BLOGSTATS_HOST"] || "isene.org") }
 top(hosts, 10).each { |h, c| printf "%6d  %s\n", c, h }
 
 readers = File.join(ENV["BLOGMAIL_DIR"] || "/home/geir/blogmail", "readers.txt")
