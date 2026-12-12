@@ -62,7 +62,7 @@ confirm = part(mails.call[0], "text/plain")
 tok = confirm[/\?c=([A-Za-z0-9_-]{24})/, 1]
 check("mail has a confirm link", tok)
 check("address kept in small letters", File.read(File.join(dir, "pending.txt")).include?("\talice@example.com\t"))
-check("confirm mail is signed", mails.call[0].start_with?("DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=isene.com; s=blog;"))
+check("confirm mail is signed", mails.call[0].start_with?("DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=isene.com; s=blog2;"))
 check("confirm mail has no unsubscribe header", !mails.call[0].include?("List-Unsubscribe"))
 
 s, t, = cgi.call("POST", "", "email=alice%40example.com", "10.0.0.2")
