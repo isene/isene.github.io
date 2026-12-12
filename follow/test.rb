@@ -40,9 +40,9 @@ feed = File.join(tmp, "feed.xml")
 env = { "BLOGMAIL_DIR" => dir, "BLOGMAIL_OUTBOX" => out, "BLOGMAIL_FEED" => feed }
 readers = File.join(dir, "readers.txt")
 
-cgi = lambda do |method, query, body = "", ip = "10.0.0.1"|
+cgi = lambda do |method, query, body = "", ip = "10.0.0.1", origin = "https://isene.org"|
   e = env.merge("GATEWAY_INTERFACE" => "CGI/1.1", "REQUEST_METHOD" => method, "QUERY_STRING" => query,
-                "CONTENT_LENGTH" => body.bytesize.to_s, "REMOTE_ADDR" => ip)
+                "CONTENT_LENGTH" => body.bytesize.to_s, "REMOTE_ADDR" => ip, "HTTP_ORIGIN" => origin)
   o, = Open3.capture2(e, "ruby", SCRIPT, stdin_data: body)
   [o[/\AStatus: (\d+)/, 1].to_i, CGI.unescapeHTML(o[%r{<p>(.*?)</p>}m, 1].to_s), o]
 end
@@ -70,9 +70,14 @@ check("same address again: same answer, no mail", s == 200 && t.include?("Check 
 s, = cgi.call("POST", "", "email=bob%40example.com", "10.0.0.2")
 check("same visitor within 30 s waits", s == 429)
 
-["x@y", "a b@example.com", "a@example.com\r\nBcc: c@example.com", "", "æ@example.com", "a@#{"b" * 260}.com"].each_with_index do |bad, i|
+["x@y", "a b@example.com", "a@example.com\r\nBcc: c@example.com", "", "æ@example.com", "a@#{"b" * 260}.com",
+ "j.o.h.n.smith@gmail.com"].each_with_index do |bad, i|
   s, = cgi.call("POST", "", "email=#{CGI.escape(bad)}", "10.0.1.#{i}")
   check("refused #{bad[0, 30].inspect}", s == 400)
+end
+[nil, "https://spam.example"].each_with_index do |origin, i|
+  s, = cgi.call("POST", "", "email=carol%40example.com", "10.0.3.#{i}", origin)
+  check("refused from origin #{origin.inspect}", s == 403 && mails.call.size == 1)
 end
 s, = cgi.call("POST", "", "email=#{"a" * 1200}", "10.0.2.1")
 check("long body refused", s == 413)

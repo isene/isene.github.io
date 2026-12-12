@@ -32,7 +32,8 @@
 # from) and BLOGMAIL_COLOURS (page, text and links, light then dark).
 #
 # Safety: one confirm mail per address a day, one sign-up per visitor
-# every 30 seconds, 30 confirm mails an hour in all. Addresses stay in
+# every 30 seconds, 30 confirm mails an hour in all, and a sign-up only
+# from a page on the blog (its Origin header). Addresses stay in
 # DIR. The mails have no tracking pixel and no rewritten links.
 
 require "cgi"
@@ -105,6 +106,9 @@ end
 def address(text)
   a = text.to_s.strip
   return nil if a.length > 254 || a !~ /\A[A-Za-z0-9.+_'-]{1,64}@([A-Za-z0-9-]{1,63}\.)+[A-Za-z]{2,63}\z/
+  # Gmail ignores dots, so bots sign up strangers as j.o.h.n.smith@gmail.com
+  # (54 such sign-ups on isene.org, 5 to 9 Dec 2026). People use two at most.
+  return nil if a =~ /@(gmail|googlemail)\.com\z/i && a.split("@").first.count(".") > 2
   a.downcase
 end
 
@@ -252,6 +256,8 @@ end
 def signup
   len = ENV["CONTENT_LENGTH"].to_i
   page("413 Payload Too Large", "That is too long.") if len > 1000
+  # A browser names the blog page the form is on; a bot posting here names none.
+  page("403 Forbidden", "Sign up at the bottom of any page on #{NAME}.") unless ENV["HTTP_ORIGIN"] == SITE
   to = address(CGI.parse($stdin.read(len).to_s)["email"].first)
   page("400 Bad Request", "That does not look like a mail address.") unless to
   page("429 Too Many Requests", "Wait a moment, then try again.") unless allowed?
