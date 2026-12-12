@@ -45,7 +45,11 @@ hosts = rows.map do |r|
 end.reject { |h| h == (ENV["BLOGSTATS_HOST"] || "isene.org") }
 top(hosts, 10).each { |h, c| printf "%6d  %s\n", c, h }
 
-readers = File.join(ENV["BLOGMAIL_DIR"] || "/home/geir/blogmail", "readers.txt")
-followers = File.exist?(readers) ? File.foreach(readers).count { |l| l.chomp.split("\t").size == 3 } : 0
+# readers.txt and pending.txt (sign-ups not yet confirmed) have one row each.
+rows = lambda do |name|
+  f = File.join(ENV["BLOGMAIL_DIR"] || "/home/geir/blogmail", name)
+  File.exist?(f) ? File.foreach(f).count { |l| l.chomp.split("\t").size == 3 } : 0
+end
 puts
-puts "Followers by mail: #{followers}"
+puts "Followers by mail: #{rows.call("readers.txt")}"
+puts "Not yet confirmed: #{rows.call("pending.txt")}"
