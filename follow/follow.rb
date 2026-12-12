@@ -285,7 +285,9 @@ def signup
     end
     log("sign-up #{to}")
   end
-  page("200 OK", "Check your mail and open the link in it.")
+  page("200 OK", "Check your mail and open the link in it. No mail within a few minutes? "\
+                "Look in your spam folder and mark the mail as not spam. Then the link works, "\
+                "and the mails about new posts come to your inbox.")
 end
 
 def confirm(tok)

@@ -56,7 +56,7 @@ File.write(File.join(tmp, "dns.txt"), key.lines.last)
 
 # Sign-up
 s, t, = cgi.call("POST", "", "email=Alice%40Example.COM")
-check("sign-up answers 200", s == 200 && t.include?("Check your mail"))
+check("sign-up answers 200 and points at the spam folder", s == 200 && t.include?("Check your mail") && t.include?("spam folder"))
 check("one confirm mail", mails.call.size == 1)
 confirm = part(mails.call[0], "text/plain")
 tok = confirm[/\?c=([A-Za-z0-9_-]{24})/, 1]
