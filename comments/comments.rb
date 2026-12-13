@@ -8,13 +8,16 @@
 #   POST comments.rb?post=2026/09/Slug   body: a name, a new line, the text;
 #                                        the answer is the comments with it
 #   GET  comments.rb?feed                the newest comments of all posts, as Atom
+#   GET  comments.rb?post=…&like         the number of likes, as JSON: 4
+#   POST comments.rb?post=…&like         adds a like; the answer is the new number
 #
 # A comment shows at once. To take one out, delete its line in
 # comments-YYYY-MM-Slug.txt in DIR (/home/geir/blogcomments, group
 # www-data, mode 2770). One address may send a comment every 30 seconds.
 #
-# What it touches: recent.txt and one comments-*.txt per post in DIR,
-# nothing else. The post is checked against a strict pattern, and its
+# What it touches: recent.txt, and one comments-*.txt and one likes-*.txt
+# per post in DIR, nothing else. One address may like a post once every
+# 30 seconds; the page itself lets a reader like a post once. The post is checked against a strict pattern, and its
 # first comment only after the post is found on the site, so a request
 # cannot name a file. The text is kept and sent as text; the page shows
 # it as text, never as HTML, so a link in a comment cannot be clicked.
@@ -52,8 +55,8 @@ def refuse(status, why)
   reply(status, why + "\n", "text/plain")
 end
 
-def file(post)
-  File.join(DIR, "comments-#{post.tr("/", "-")}.txt")
+def file(post, kind = "comments")
+  File.join(DIR, "#{kind}-#{post.tr("/", "-")}.txt")
 end
 
 # A kept comment: a time, a name and a text, each checked again, so a
@@ -81,12 +84,12 @@ def clean(s, lines)
   s.strip
 end
 
-# One comment per address every WAIT seconds. Addresses are kept only as
-# a short hash, and only for that long.
-def allowed?
+# One comment (or one like of a post) per address every WAIT seconds.
+# Addresses are kept only as a short hash, and only for that long.
+def allowed?(what = "")
   addr = ENV["REMOTE_ADDR"].to_s
   addr = addr.split(":").first(4).join(":") if addr.include?(":")
-  key = Digest::SHA256.hexdigest("blog-comments:#{addr}")[0, 16]
+  key = Digest::SHA256.hexdigest("blog-comments:#{what}#{addr}")[0, 16]
   now = Time.now.to_i
   File.open(File.join(DIR, "recent.txt"), File::RDWR | File::CREAT, 0o660) do |f|
     f.flock(File::LOCK_EX)
@@ -135,11 +138,34 @@ def feed
   XML
 end
 
+def like(post)
+  name = file(post, "likes")
+  case ENV["REQUEST_METHOD"]
+  when "GET", "HEAD"
+    reply("200 OK", (File.exist?(name) ? File.read(name).to_i : 0).to_s)
+  when "POST"
+    refuse("404 Not Found", "No such post.") unless File.exist?(name) || File.exist?(file(post)) || published?(post)
+    refuse("429 Too Many Requests", "You liked it a moment ago.") unless allowed?("like:#{post}:")
+    File.open(name, File::RDWR | File::CREAT, 0o660) do |f|
+      f.flock(File::LOCK_EX)
+      n = f.read.to_i + 1
+      f.rewind
+      f.truncate(0)
+      f.write("#{n}\n")
+      f.flush
+      reply("200 OK", n.to_s)
+    end
+  else
+    refuse("405 Method Not Allowed", "GET or POST.")
+  end
+end
+
 begin
   query = ENV["QUERY_STRING"].to_s
   feed if query == "feed" && %w[GET HEAD].include?(ENV["REQUEST_METHOD"])
   post = CGI.unescape(query[/(?:\A|&)post=([^&]*)/, 1].to_s)
   refuse("400 Bad Request", "Which post?") unless post.match?(POST)
+  like(post) if query.match?(/(?:\A|&)like(?:=|&|\z)/)
   case ENV["REQUEST_METHOD"]
   when "GET", "HEAD"
     reply("200 OK", JSON.generate(read(file(post))))
