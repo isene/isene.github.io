@@ -10,16 +10,17 @@
 #   GET  comments.rb?feed                the newest comments of all posts, as Atom
 #   GET  comments.rb?counts              the number of comments of each post, as
 #                                        JSON: {"2026/09/Slug": 3}
-#   GET  comments.rb?post=…&like         the number of likes, as JSON: 4
-#   POST comments.rb?post=…&like         adds a like; the answer is the new number
+#   GET  comments.rb?post=…&react        the reactions, as JSON: {"heart": 4}
+#   POST comments.rb?post=…&react=heart  adds one; the answer is the new counts
 #
 # A comment shows at once. To take one out, delete its line in
 # comments-YYYY-MM-Slug.txt in DIR (/home/geir/blogcomments, group
 # www-data, mode 2770). One address may send a comment every 30 seconds.
 #
-# What it touches: recent.txt, and one comments-*.txt and one likes-*.txt
-# per post in DIR, nothing else. One address may like a post once every
-# 30 seconds; the page itself lets a reader like a post once. The post is checked against a strict pattern, and its
+# What it touches: recent.txt, and one comments-*.txt and one react-*.txt
+# per post in DIR, nothing else. A reaction is one of REACT. One address
+# may give a post the same one once every 30 seconds; the page itself lets
+# a reader give each once. The post is checked against a strict pattern, and its
 # first comment only after the post is found on the site, so a request
 # cannot name a file. The text is kept and sent as text; the page shows
 # it as text, never as HTML, so a link in a comment cannot be clicked.
@@ -40,6 +41,7 @@ WAIT = 30
 CROWD = 1000
 NAME = 40
 TEXT = 6000
+REACT = %w[heart clap laugh wow think].freeze
 
 File.umask(0o007)
 
@@ -86,7 +88,7 @@ def clean(s, lines)
   s.strip
 end
 
-# One comment (or one like of a post) per address every WAIT seconds.
+# One comment (or one reaction to a post) per address every WAIT seconds.
 # Addresses are kept only as a short hash, and only for that long.
 def allowed?(what = "")
   addr = ENV["REMOTE_ADDR"].to_s
@@ -149,22 +151,33 @@ def feed
   XML
 end
 
-def like(post)
-  name = file(post, "likes")
+# The kept counts, each checked again: only known reactions, only numbers.
+def counted(text)
+  h = JSON.parse(text)
+  h.is_a?(Hash) ? h.select { |k, v| REACT.include?(k) && v.is_a?(Integer) && v.positive? } : {}
+rescue JSON::ParserError
+  {}
+end
+
+def react(post, query)
+  name = file(post, "react")
   case ENV["REQUEST_METHOD"]
   when "GET", "HEAD"
-    reply("200 OK", (File.exist?(name) ? File.read(name).to_i : 0).to_s)
+    reply("200 OK", JSON.generate(File.exist?(name) ? counted(File.read(name)) : {}))
   when "POST"
+    kind = query[/(?:\A|&)react=([a-z]+)/, 1]
+    refuse("400 Bad Request", "Which reaction?") unless REACT.include?(kind)
     refuse("404 Not Found", "No such post.") unless File.exist?(name) || File.exist?(file(post)) || published?(post)
-    refuse("429 Too Many Requests", "You liked it a moment ago.") unless allowed?("like:#{post}:")
+    refuse("429 Too Many Requests", "You did that a moment ago.") unless allowed?("react:#{post}:#{kind}:")
     File.open(name, File::RDWR | File::CREAT, 0o660) do |f|
       f.flock(File::LOCK_EX)
-      n = f.read.to_i + 1
+      n = counted(f.read)
+      n[kind] = n.fetch(kind, 0) + 1
       f.rewind
       f.truncate(0)
-      f.write("#{n}\n")
+      f.write(JSON.generate(n) + "\n")
       f.flush
-      reply("200 OK", n.to_s)
+      reply("200 OK", JSON.generate(n))
     end
   else
     refuse("405 Method Not Allowed", "GET or POST.")
@@ -177,7 +190,7 @@ begin
   counts if query == "counts" && %w[GET HEAD].include?(ENV["REQUEST_METHOD"])
   post = CGI.unescape(query[/(?:\A|&)post=([^&]*)/, 1].to_s)
   refuse("400 Bad Request", "Which post?") unless post.match?(POST)
-  like(post) if query.match?(/(?:\A|&)like(?:=|&|\z)/)
+  react(post, query) if query.match?(/(?:\A|&)react(?:=|&|\z)/)
   case ENV["REQUEST_METHOD"]
   when "GET", "HEAD"
     reply("200 OK", JSON.generate(read(file(post))))
