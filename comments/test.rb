@@ -102,6 +102,9 @@ check("a post the site does not have gets no likes file", s == 404 && !File.exis
 s, = cgi.call("POST", "post=../x&like", "", "10.0.4.4")
 check("a like of a bad post is refused", s == 400)
 
+s, b, = cgi.call("GET", "counts")
+check("counts: the comments of each post", s == 200 && list.call(b) == { "2026/11/Hello" => 3, "2026/11/Quiet" => 1 })
+
 FileUtils.rm_rf(tmp)
 puts "#{$count - $fails} of #{$count} passed"
 exit($fails.zero? ? 0 : 1)

@@ -8,6 +8,8 @@
 #   POST comments.rb?post=2026/09/Slug   body: a name, a new line, the text;
 #                                        the answer is the comments with it
 #   GET  comments.rb?feed                the newest comments of all posts, as Atom
+#   GET  comments.rb?counts              the number of comments of each post, as
+#                                        JSON: {"2026/09/Slug": 3}
 #   GET  comments.rb?post=…&like         the number of likes, as JSON: 4
 #   POST comments.rb?post=…&like         adds a like; the answer is the new number
 #
@@ -114,11 +116,20 @@ rescue StandardError
   false
 end
 
-def feed
-  all = Dir.glob(File.join(DIR, "comments-*.txt")).flat_map do |name|
+# Each post that has comments, with its file: ["2026/09/Slug", name].
+def posts
+  Dir.glob(File.join(DIR, "comments-*.txt")).filter_map do |name|
     m = File.basename(name).match(/\Acomments-(\d{4})-(\d{2})-(.+)\.txt\z/)
-    m ? read(name).last(FEED).map { |c| c.merge("p" => "#{m[1]}/#{m[2]}/#{m[3]}") } : []
+    ["#{m[1]}/#{m[2]}/#{m[3]}", name] if m
   end
+end
+
+def counts
+  reply("200 OK", JSON.generate(posts.to_h { |post, name| [post, read(name).size] }))
+end
+
+def feed
+  all = posts.flat_map { |post, name| read(name).last(FEED).map { |c| c.merge("p" => post) } }
   newest = all.max_by(FEED) { |c| c["t"] }
   h = ->(s) { CGI.escapeHTML(s) }
   stamp = ->(t) { Time.at(t).utc.iso8601 }
@@ -163,6 +174,7 @@ end
 begin
   query = ENV["QUERY_STRING"].to_s
   feed if query == "feed" && %w[GET HEAD].include?(ENV["REQUEST_METHOD"])
+  counts if query == "counts" && %w[GET HEAD].include?(ENV["REQUEST_METHOD"])
   post = CGI.unescape(query[/(?:\A|&)post=([^&]*)/, 1].to_s)
   refuse("400 Bad Request", "Which post?") unless post.match?(POST)
   like(post) if query.match?(/(?:\A|&)like(?:=|&|\z)/)
