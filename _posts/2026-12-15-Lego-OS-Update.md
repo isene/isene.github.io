@@ -26,7 +26,7 @@ Most of the progress came from putting things to sleep:
 - **The cards nobody uses.** The big NVIDIA card has its power cut.
 - **The timer.** It woke the CPU 100 times a second. With nothing to do, it now wakes it 13 times.
 
-With Claude Code open it draws half a watt more. I found two reasons today and fixed them. I have yet to measure what that saves.
+With Claude Code open it drew half a watt more. I found two reasons and fixed them. Now it draws nothing extra while it waits.
 
 The goal is to get *below* Linux.
 
