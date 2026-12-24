@@ -36,7 +36,7 @@ Stay tuned...
 - 128 queues for programs, each with its own context on the chip.
 - 2.67 W at rest with the chip as the default. Better than Linux.
 - The test suite has 310 checks.
-- The [course](https://raw.githack.com/isene/slopos/master/COURSE.html) and the [Atlas](https://raw.githack.com/isene/slopos/master/ATLAS.html).
+- The [course](https://raw.githack.com/isene/brix/master/COURSE.html) and the [Atlas](https://raw.githack.com/isene/brix/master/ATLAS.html).
 
 ---
 

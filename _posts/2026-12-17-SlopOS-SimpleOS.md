@@ -11,7 +11,7 @@ thread: CHasm and assembly
 
 Read the first letters of my [Simple Lego Open Project OS](/2026/12/Lego-OS.html) again. S-L-O-P.
 
-People keep telling me AI can only create slop. So I named the OS that Claude and I write together [SlopOS](https://github.com/isene/slopos). It has more than 200 committed versions so far.
+People keep telling me AI can only create slop. So I named the OS that Claude and I write together [SlopOS](https://github.com/isene/brix). It has more than 200 committed versions so far.
 
 The name will change. I made a product sheet for the OS I am aiming at, and called it Simple OS (sOS for short). When SlopOS matches that sheet, it gets the new name. That is also when it becomes my daily driver. It is already very close.
 

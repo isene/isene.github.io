@@ -47,7 +47,7 @@ The cure was 25 lines of assembly. I own the whole stack, so I could follow the 
 
 ## The course and the Atlas
 
-The [course](https://raw.githack.com/isene/slopos/master/COURSE.html) teaches how the OS works, in thirteen lessons. The [Atlas](https://raw.githack.com/isene/slopos/master/ATLAS.html) is the map of every brick and how they talk.
+The [course](https://raw.githack.com/isene/brix/master/COURSE.html) teaches how the OS works, in thirteen lessons. The [Atlas](https://raw.githack.com/isene/brix/master/ATLAS.html) is the map of every brick and how they talk.
 
 ## What is left
 
