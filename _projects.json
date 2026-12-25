@@ -452,6 +452,18 @@
   "try": null
  },
  {
+  "name": "ferry",
+  "description": "Folder sync through one relay you run: ciphered on the device, nothing lost, idle until a file changes",
+  "url": "https://github.com/isene/ferry",
+  "topics": [
+   "desktop",
+   "fe2o3",
+   "sync"
+  ],
+  "download": "https://github.com/isene/ferry/releases/latest",
+  "packages": []
+ },
+ {
   "name": "findings",
   "description": "Look for what nobody reported in public raw data (Fe2O3 suite)",
   "url": "https://github.com/isene/findings",
